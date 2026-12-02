@@ -127,6 +127,8 @@ type Lyrics struct {
 	Album      string       `json:"album,omitempty"`
 	DurationMS int64        `json:"duration_ms,omitempty"`
 	Source     SourceFormat `json:"-"`
+	// Credit overrides the provider's Attribution for these lyrics. Result.Attribution hides it in JSON.
+	Credit Attribution `json:"attribution,omitzero"`
 	// raw is the verbatim input ParseLyricsfile received.
 	raw []byte
 }

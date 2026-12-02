@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -269,5 +270,40 @@ func TestNilProvidersUseDefaults(t *testing.T) {
 	}
 	if len(asked) != len(DefaultProviders()) {
 		t.Fatalf("nil providers asked %v", asked)
+	}
+}
+
+func TestUnisonCreditsSubmitterFreshAndCached(t *testing.T) {
+	var payload unisonResponse
+	err := json.Unmarshal([]byte(`{"success":true,"data":{"videoId":"J7p4bzqLvCw","lyrics":"[00:01.00]line","format":"lrc","submitter":{"keyId":"542d18","displayName":"omnyx<b>"}}}`), &payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := isolate(t)
+	fetches := 0
+	stub(client, func(context.Context, Provider, Request) (*Lyrics, error) {
+		fetches++
+		return decodeUnison(payload)
+	})
+	want := Attribution{
+		Name:           "Unison",
+		URL:            "https://unison.betterlyrics.org/song/J7p4bzqLvCw",
+		Text:           "Lyrics from Unison",
+		Contributor:    "omnyx",
+		ContributorURL: "https://unison.betterlyrics.org/curator/542d18",
+	}
+	req := Request{Artist: "Artist", Title: "Track", Providers: []Provider{Unison}}
+	for _, cached := range []bool{false, true} {
+		result, err := client.Lookup(context.Background(), req)
+		if err != nil || result.Cached != cached || result.Attribution != want {
+			t.Fatalf("cached=%v attribution=%+v err=%v", cached, result.Attribution, err)
+		}
+		body, _ := json.Marshal(result)
+		if strings.Count(string(body), `"attribution"`) != 1 {
+			t.Fatalf("raw credit leaked into the result: %s", body)
+		}
+	}
+	if fetches != 1 {
+		t.Fatalf("fetches = %d", fetches)
 	}
 }

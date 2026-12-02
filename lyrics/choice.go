@@ -54,6 +54,7 @@ func choiceOf(result *Result) Choice {
 	attribution := result.Attribution
 	attribution.Name = stripMarkup(attribution.Name)
 	attribution.Text = stripMarkup(attribution.Text)
+	attribution.Contributor = stripMarkup(attribution.Contributor)
 	return Choice{Source: result.Source, Attribution: attribution, Sync: result.sync(), Instrumental: result.Instrumental}
 }
 

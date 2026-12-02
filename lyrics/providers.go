@@ -51,7 +51,7 @@ func (c *Client) builtins() map[Provider]Source {
 			Fetch:       c.fetchBetterLyrics,
 		},
 		Unison: {
-			Attribution: Attribution{Name: "Unison", URL: "https://unison.boidu.dev", Text: "Lyrics from Unison (https://unison.boidu.dev)"},
+			Attribution: Attribution{Name: "Unison", URL: unisonSite, Text: "Lyrics from Unison"},
 			WordSync:    true,
 			Fetch:       c.fetchUnison,
 		},

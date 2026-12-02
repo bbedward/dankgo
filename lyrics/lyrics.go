@@ -239,7 +239,7 @@ func (c *Client) lookupProvider(ctx context.Context, provider namedSource, req R
 		return &Result{}, nil
 	}
 	c.storeCache(key, &cacheEntry{Source: provider.id, Lyrics: *found})
-	return &Result{Found: true, Source: provider.id, Attribution: provider.Attribution, Lyrics: *found}, nil
+	return &Result{Found: true, Source: provider.id, Attribution: provider.Attribution.with(found.Credit), Lyrics: *found}, nil
 }
 
 // upgradeCache swaps a line-synced entry for word sync once the provider has it.
@@ -262,7 +262,7 @@ func fromCache(entry *cacheEntry, attribution Attribution) *Result {
 	if entry.Miss {
 		return &Result{Cached: true}
 	}
-	return &Result{Found: true, Source: entry.Source, Cached: true, Attribution: attribution, Lyrics: entry.Lyrics}
+	return &Result{Found: true, Source: entry.Source, Cached: true, Attribution: attribution.with(entry.Credit), Lyrics: entry.Lyrics}
 }
 
 func (c *Client) allowRequest(provider Provider) bool {

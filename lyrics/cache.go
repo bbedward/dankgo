@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	cacheVersion  = 6
+	cacheVersion  = 7
 	negativeTTL   = 14 * 24 * time.Hour
 	upgradeTTL    = 14 * 24 * time.Hour
 	entryMaxAge   = 90 * 24 * time.Hour
