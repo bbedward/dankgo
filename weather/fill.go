@@ -35,12 +35,8 @@ func (d *Daily) times() []*[]string {
 	return []*[]string{&d.Sunrise, &d.Sunset, &d.Moonrise, &d.Moonset}
 }
 
-// fill sets values missing from f to extra's, matched by hour and day, and reports
-// whether it set any. Values f has always win.
-//
-// Providers report local times in different zones (Open-Meteo the location's, MET Norway
-// the machine's), so hours are matched by their UTC instant when both forecasts have a
-// zone. Days stay matched by date.
+// fill sets values missing from f to extra's and reports whether it set any. Hours match by
+// UTC instant when both have a zone, since providers report different local zones; days by date.
 func (f *Forecast) fill(extra *Forecast) bool {
 	filled := false
 	if f.Current.ApparentTemperature == nil {
@@ -102,14 +98,8 @@ const maxFeelsLikeGap = 30
 // it with.
 const feelsLikeRange = 100
 
-// feelsLike is the value to fill in for a missing feels-like temperature, nil for none.
-//
-// With both temperatures it is temperature shifted by how much colder or warmer the other
-// provider's feels-like is than its own temperature: its absolute value comes from another
-// model and can sit on the wrong side of the temperature shown next to it. Without one of
-// them it is copied as it is; where temperature is missing, it is filled from the same
-// provider. A value further than maxFeelsLikeGap from the temperature it goes with, beyond
-// ±feelsLikeRange when there is none, or not finite, is dropped.
+// feelsLike is the value for a missing feels-like temperature, nil for none. With both temperatures
+// it takes the other provider's offset rather than its absolute value, which comes from another model.
 func feelsLike(temperature, otherTemperature, otherApparent *float64) *float64 {
 	if otherApparent == nil {
 		return nil

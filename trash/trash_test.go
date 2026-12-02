@@ -355,7 +355,6 @@ func TestEffectiveMountPoint(t *testing.T) {
 		}
 	}
 
-	// Without root mount in list
 	subset := []string{"/mnt/data", "/mnt/data/nested"}
 	if m, ok := effectiveMountPoint("/home/user/file.txt", subset); ok {
 		t.Errorf("expected not found, got %q", m)
@@ -364,7 +363,6 @@ func TestEffectiveMountPoint(t *testing.T) {
 		t.Errorf("expected /mnt/data, got (%q, %v)", m, ok)
 	}
 
-	// Empty mounts
 	if m, ok := effectiveMountPoint("/any/path", nil); ok {
 		t.Errorf("expected not found for empty mounts, got %q", m)
 	}
@@ -421,12 +419,10 @@ func TestPutAcrossDistinctMountsSameStDev(t *testing.T) {
 		t.Errorf("entry.OriginalPath = %q, want %q", entry.OriginalPath, expectedRel)
 	}
 
-	// Verify file was moved out of original location
 	if _, err := os.Stat(src); !os.IsNotExist(err) {
 		t.Errorf("source still exists at %s", src)
 	}
 
-	// Verify content in trash
 	body, err := os.ReadFile(entry.FilesPath)
 	if err != nil {
 		t.Fatalf("read trashed file: %v", err)
@@ -435,7 +431,7 @@ func TestPutAcrossDistinctMountsSameStDev(t *testing.T) {
 		t.Errorf("trashed content = %q, want %q", body, "content-for-trash")
 	}
 
-	// Verify .trashinfo path encoding preserves '/' and relative path, and percent-encodes spaces and '%'
+	// .trashinfo keeps '/' and the relative path, and percent-encodes spaces and '%'.
 	infoBody, err := os.ReadFile(entry.InfoPath)
 	if err != nil {
 		t.Fatalf("read info: %v", err)
@@ -445,7 +441,6 @@ func TestPutAcrossDistinctMountsSameStDev(t *testing.T) {
 		t.Errorf("expected %q in .trashinfo, got:\n%s", wantPathLine, infoBody)
 	}
 
-	// Verify Restore restores back to original location
 	if err := Restore(entry.Name, entry.TrashDir); err != nil {
 		t.Fatalf("Restore: %v", err)
 	}
@@ -471,12 +466,11 @@ func TestPutAcrossDistinctMountsSharedTrashSticky(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", xdg)
 	t.Setenv("HOME", homeRoot)
 
-	// Create valid shared trash $topdir/.Trash with sticky bit
 	sharedTrash := filepath.Join(srcMount, ".Trash")
 	if err := os.MkdirAll(sharedTrash, os.ModeSticky|0o777); err != nil {
 		t.Fatalf("mkdir shared trash: %v", err)
 	}
-	// os.MkdirAll does not set sticky bit on existing dirs, ensure chmod
+	// MkdirAll does not set the sticky bit on an existing dir.
 	if err := os.Chmod(sharedTrash, os.ModeSticky|0o777); err != nil {
 		t.Fatalf("chmod sticky: %v", err)
 	}
@@ -504,7 +498,6 @@ func TestPutAcrossDistinctMountsSharedTrashSticky(t *testing.T) {
 		t.Errorf("OriginalPath = %q, want %q", entry.OriginalPath, "file.txt")
 	}
 
-	// Restore
 	if err := Restore(entry.Name, entry.TrashDir); err != nil {
 		t.Fatalf("Restore: %v", err)
 	}
@@ -840,8 +833,7 @@ func TestMountInfoFallbackCombinations(t *testing.T) {
 	expectedHomeTrash := filepath.Join(xdg, "Trash")
 	expectedSrcTrash := filepath.Join(srcMount, ".Trash-"+uid)
 
-	// mockSameDevice simulates a uniform device across the entire filesystem,
-	// ensuring device-boundary traversal reaches '/' deterministically.
+	// One device everywhere, so the boundary walk always reaches '/'.
 	mockSameDevice := func(p string) (uint64, error) {
 		return 100, nil
 	}
@@ -873,9 +865,7 @@ func TestMountInfoFallbackCombinations(t *testing.T) {
 		t.Cleanup(func() { mountPoints = prev })
 
 		td, _, err := trashDirForPathWithLookup(srcFile, mockSameDevice)
-		// Because homeMount is known and srcFile is NOT in homeMount,
-		// degraded fallback reaches '/' and must return an error rather than
-		// silently selecting root-level trash or Home Trash.
+		// srcFile is outside the known homeMount, so reaching '/' must be an error, not root or Home Trash.
 		if err == nil {
 			t.Fatalf("expected error when degraded fallback reaches root, got trashDir=%q", td)
 		}
@@ -892,8 +882,7 @@ func TestMountInfoFallbackCombinations(t *testing.T) {
 		t.Cleanup(func() { mountPoints = prev })
 
 		td, _, err := trashDirForPathWithLookup(srcFile, mockSameDevice)
-		// Degraded mount info does not establish same mount; fallback reaching '/'
-		// must return an error rather than selecting '/.Trash-<uid>' or '/.Trash/<uid>'.
+		// Degraded mount info reaching '/' must be an error, not '/.Trash-<uid>' or '/.Trash/<uid>'.
 		if err == nil {
 			t.Fatalf("expected error when degraded fallback reaches root, got trashDir=%q", td)
 		}
@@ -1010,7 +999,6 @@ func TestPutNestedSubvolumeWithinMatchedMount(t *testing.T) {
 	t.Setenv("HOME", homeRoot)
 
 	// In mountPoints, both home and the nested subvolume match baseMount.
-	// We also include "/" to reflect standard system mountinfo.
 	prev := mountPoints
 	mountPoints = func() []string {
 		return []string{"/", baseMount}
@@ -1058,12 +1046,10 @@ func TestPutNestedSubvolumeWithinMatchedMount(t *testing.T) {
 		t.Errorf("entry.OriginalPath = %q, want %q", entry.OriginalPath, expectedStoredPath)
 	}
 
-	// Verify file was moved out of original location
 	if _, err := os.Stat(srcFile); !os.IsNotExist(err) {
 		t.Errorf("source still exists at %s", srcFile)
 	}
 
-	// Verify content in trash
 	body, err := os.ReadFile(entry.FilesPath)
 	if err != nil {
 		t.Fatalf("read trashed file: %v", err)
@@ -1072,7 +1058,7 @@ func TestPutNestedSubvolumeWithinMatchedMount(t *testing.T) {
 		t.Errorf("trashed content = %q, want %q", string(body), "subvolume-content")
 	}
 
-	// Verify .trashinfo path encoding preserves relative path to subvolume root
+	// .trashinfo keeps the path relative to the subvolume root.
 	infoBody, err := os.ReadFile(entry.InfoPath)
 	if err != nil {
 		t.Fatalf("read info: %v", err)
@@ -1082,7 +1068,6 @@ func TestPutNestedSubvolumeWithinMatchedMount(t *testing.T) {
 		t.Errorf("expected %q in .trashinfo, got:\n%s", wantPathLine, string(infoBody))
 	}
 
-	// Verify Restore restores back to original location with contents intact
 	if err := Restore(entry.Name, entry.TrashDir); err != nil {
 		t.Fatalf("Restore: %v", err)
 	}
@@ -1115,8 +1100,7 @@ func TestPutSameMountAmbiguousRootRejection(t *testing.T) {
 	srcFile := filepath.Join(baseMount, "data", "file.txt")
 	writeFile(t, srcFile, "data-content")
 
-	// Injected device lookup: Home Trash path returns 100, but srcFile and all
-	// ancestors up to root return 200, so walkDeviceBoundary() reaches "/".
+	// Home Trash is device 100 and srcFile up to root is 200, so walkDeviceBoundary reaches "/".
 	cleanHome := filepath.Clean(homeRoot)
 	mockLookup := func(p string) (uint64, error) {
 		cleanP := filepath.Clean(p)
@@ -1135,7 +1119,6 @@ func TestPutSameMountAmbiguousRootRejection(t *testing.T) {
 		t.Fatalf("Put: expected error when same-mount fallback reaches root, got nil")
 	}
 
-	// Verify srcFile was not moved or deleted
 	content, err := os.ReadFile(srcFile)
 	if err != nil {
 		t.Fatalf("read srcFile: %v", err)

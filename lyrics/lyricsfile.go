@@ -144,10 +144,7 @@ func lyricsfileWords(source []lyricsfileSpan) []Word {
 	return words
 }
 
-// AsLyricsfile encodes l as Lyricsfile version 1.0. A Lyricsfile source is
-// returned verbatim; every other source needs Title and Artist, which the
-// format requires. Voices, background and group have no Lyricsfile
-// representation and are dropped.
+// AsLyricsfile encodes l as Lyricsfile 1.0, which needs Title and Artist and drops voices and groups.
 func (l *Lyrics) AsLyricsfile() ([]byte, error) {
 	if l == nil {
 		return nil, errLyricsfile

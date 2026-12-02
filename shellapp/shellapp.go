@@ -1,6 +1,4 @@
-// Package shellapp runs a quickshell-based desktop app: it supervises the
-// UI process, daemonizes, tracks instances via PID files, resolves the
-// shell config dir, and talks to a running instance over dankgo/ipc.
+// Package shellapp runs a quickshell-based desktop app: UI supervision, instance tracking and config resolution.
 package shellapp
 
 import (
@@ -75,10 +73,7 @@ func (a *App) stateFile() string {
 
 func binaryName() string { return filepath.Base(os.Args[0]) }
 
-// ResolveConfig resolves the quickshell config dir. Explicit overrides win
-// (custom path, then <PREFIX>_SHELL_DIR), then the path a running instance
-// is using, then the UI embedded in the binary. There is no implicit
-// filesystem search.
+// ResolveConfig picks the custom path, then <PREFIX>_SHELL_DIR, then a running instance's dir, then the embedded UI.
 func (a *App) ResolveConfig(_ *cobra.Command, _ []string) error {
 	if a.customConfig != "" {
 		dir, err := resolveShellDir(a.customConfig)
@@ -115,10 +110,7 @@ func (a *App) ResolveConfig(_ *cobra.Command, _ []string) error {
 	return a.useEmbeddedShell()
 }
 
-// resolveShellDir normalizes a user-supplied dir to an absolute path before
-// validating it, so downstream heuristics keyed on the path (e.g. the
-// $HOME-prefix hot-reload check) see a stable form regardless of whether the
-// caller passed it relative to the cwd.
+// resolveShellDir makes the dir absolute so checks keyed on the path see one form.
 func resolveShellDir(dir string) (string, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {

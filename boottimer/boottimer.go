@@ -1,18 +1,10 @@
-// Package boottimer provides a one-shot timer whose deadline keeps counting
-// across system suspend. On Linux the Go runtime's monotonic clock pauses
-// while the system sleeps, so timers fire late by the suspended duration
-// (https://github.com/golang/go/issues/24595); the timer is backed by a
-// CLOCK_BOOTTIME timerfd there. Other platforms fall back to a standard
-// timer: exact on FreeBSD, whose CLOCK_MONOTONIC counts suspended time (see
-// clock_gettime(2)), best-effort where the clock pauses, such as macOS
-// (https://github.com/golang/go/issues/66870).
+// Package boottimer provides a one-shot timer whose deadline keeps counting across system suspend.
+// Linux uses a CLOCK_BOOTTIME timerfd since Go timers pause during sleep (golang/go#24595); other platforms use a standard timer.
 package boottimer
 
 import "time"
 
-// Timer fires on C once per arming. Reset re-arms and drains any undelivered
-// fire, but a fire racing a concurrent Reset can still slip through, so treat
-// C as a wake-up hint and re-check the deadline.
+// Timer fires on C once per arming; a fire can race Reset, so treat C as a hint and re-check the deadline.
 type Timer struct {
 	C <-chan time.Time
 

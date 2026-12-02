@@ -165,9 +165,7 @@ func (c *Client) ask(ctx context.Context, providers []namedSource, req Request) 
 	return replies
 }
 
-// lookupProviders races all providers and picks among every result that arrives
-// before the deadline. Once one provider has found lyrics, the wait for the rest
-// is bounded by syncGrace.
+// lookupProviders races all providers; once one has lyrics, the rest get at most syncGrace.
 func (c *Client) lookupProviders(ctx context.Context, providers []namedSource, req Request) (*Result, error) {
 	ctx, cancel := context.WithTimeout(ctx, lookupTimeout)
 	defer cancel()

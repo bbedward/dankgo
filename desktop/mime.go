@@ -311,9 +311,7 @@ func AppsForMime(mimeType string) []string {
 	return out
 }
 
-// HandlersForMime lists launchable handler entries for a mime type,
-// excluding Terminal=true and NoDisplay=true desktop entries so pickers
-// only offer graphical applications.
+// HandlersForMime lists graphical handlers for a mime type, skipping Terminal and NoDisplay entries.
 func HandlersForMime(mimeType string) []*Entry {
 	ids := AppsForMime(mimeType)
 	out := make([]*Entry, 0, len(ids))

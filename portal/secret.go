@@ -23,9 +23,7 @@ type SecretResult struct {
 	Token  string
 }
 
-// RetrieveSecret asks the Secret portal for the application's master secret,
-// delivered through a pipe handed to the portal. Sandboxed callers receive a
-// stable per-app-ID secret suitable for encrypting local storage.
+// RetrieveSecret returns the Secret portal's stable per-app master secret, for encrypting local storage.
 func RetrieveSecret(ctx context.Context, conn *dbus.Conn, opts SecretOptions) (SecretResult, error) {
 	r, w, err := os.Pipe()
 	if err != nil {
@@ -48,8 +46,7 @@ func RetrieveSecret(ctx context.Context, conn *dbus.Conn, opts SecretOptions) (S
 
 	obj := conn.Object(busName, objectPath)
 	call := obj.Call(secretInterface+".RetrieveSecret", 0, dbus.UnixFD(w.Fd()), options)
-	// The portal holds its own duplicate; closing our write end lets the
-	// reader observe EOF once the portal finishes writing.
+	// The portal holds its own copy; closing ours lets the read see EOF.
 	w.Close()
 	if call.Err != nil {
 		return SecretResult{}, fmt.Errorf("retrieve portal secret: %w", call.Err)

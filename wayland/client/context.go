@@ -13,10 +13,10 @@ import (
 
 type Context struct {
 	conn      *net.UnixConn
-	objects   syncmap.Map[uint32, Proxy] // map[uint32]Proxy - thread-safe concurrent map
+	objects   syncmap.Map[uint32, Proxy]
 	currentID uint32
-	idMu      sync.Mutex // protects currentID increment
-	fds       []int      // SCM_RIGHTS queue; decoupled from recvmsg boundaries
+	idMu      sync.Mutex // guards currentID
+	fds       []int      // SCM_RIGHTS queue, independent of recvmsg boundaries
 }
 
 func (ctx *Context) Register(p Proxy) {
@@ -72,12 +72,7 @@ func (ctx *Context) Fd() int {
 	return fd
 }
 
-// Dispatch reads and processes incoming messages and calls [client.Dispatcher.Dispatch] on the
-// respective wayland protocol.
-// Dispatch must be called on the same goroutine as other interactions with the Context.
-// If a multi goroutine approach is desired, use [Context.GetDispatch] instead.
-// Dispatch blocks if there are no incoming messages.
-// A Dispatch loop is usually used to handle incoming messages.
+// Dispatch blocks for the next message and dispatches it; for use from multiple goroutines see [Context.GetDispatch].
 func (ctx *Context) Dispatch() error {
 	return ctx.GetDispatch()()
 }
@@ -86,12 +81,9 @@ var ErrDispatchSenderNotFound = errors.New("dispatch: unable to find sender")
 var ErrDispatchSenderUnsupported = errors.New("dispatch: sender does not implement Dispatch method")
 var ErrDispatchUnableToReadMsg = errors.New("dispatch: unable to read msg")
 
-// GetDispatch reads incoming messages and returns the dispatch function which calls
-// [client.Dispatcher.Dispatch] on the respective wayland protocol.
-// This function is now thread-safe and can be called from multiple goroutines.
-// GetDispatch blocks if there are no incoming messages.
+// GetDispatch blocks for the next message and returns the function that dispatches it; safe for concurrent use.
 func (ctx *Context) GetDispatch() func() error {
-	senderID, opcode, fd, data, err := ctx.ReadMsg() // Blocks if there are no incoming messages
+	senderID, opcode, fd, data, err := ctx.ReadMsg()
 	if err != nil {
 		return func() error {
 			return fmt.Errorf("%w: %w", ErrDispatchUnableToReadMsg, err)
@@ -110,8 +102,7 @@ func (ctx *Context) GetDispatch() func() error {
 			return fmt.Errorf("%w (senderID=%d)", ErrDispatchSenderUnsupported, senderID)
 		}
 
-		// generated Dispatch methods don't bounds-check wire data; surface a
-		// decoder panic as an error instead of crashing the process
+		// Generated Dispatch methods do not bounds-check wire data.
 		defer func() {
 			if r := recover(); r != nil {
 				dispatchErr = fmt.Errorf("dispatch: panic handling opcode=%d senderID=%d: %v", opcode, senderID, r)

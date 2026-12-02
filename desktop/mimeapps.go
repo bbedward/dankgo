@@ -208,9 +208,7 @@ func managedGroups(assoc *MimeAssociations) (map[string]map[string]string, error
 	return groups, nil
 }
 
-// renderMimeapps rewrites only the three association groups defined by the
-// mime-apps spec (https://specifications.freedesktop.org/mime-apps-spec/),
-// keeping comments, blank lines, and unrelated groups verbatim.
+// renderMimeapps rewrites only the mime-apps spec's association groups and keeps everything else verbatim.
 func renderMimeapps(original []byte, assoc *MimeAssociations) ([]byte, error) {
 	managed, err := managedGroups(assoc)
 	if err != nil {

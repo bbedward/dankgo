@@ -18,14 +18,8 @@ import (
 // closed or lost.
 var ErrOwnerClosed = errors.New("clipboard owner closed")
 
-// Owner holds one long-lived Wayland connection and serves clipboard offers
-// from a background goroutine. Each Set replaces the selection; when another
-// client takes the selection the Owner stops serving that offer but stays
-// usable for the next Set.
-//
-// The goroutine parks in poll(2) on the Wayland connection and a wakeup pipe,
-// so an Owner that nobody is asking anything of costs no CPU at all, and an
-// offer request from another client is served as soon as it arrives.
+// Owner serves clipboard offers from one Wayland connection, parked in poll(2) while idle.
+// Each Set replaces the selection; losing it to another client leaves the Owner usable.
 type Owner struct {
 	session *session
 	mgr     *ext_data_control.ExtDataControlManagerV1
@@ -178,10 +172,8 @@ func (o *Owner) run() {
 	}
 }
 
-// await parks until the compositor sends something or another goroutine calls
-// wake, and reports whether the connection has a message to read. Dispatch is
-// only safe to call once poll says so: it reads a message header and body in
-// two syscalls, so interrupting it partway would desync the stream.
+// await parks until the compositor sends something or wake is called, and reports whether a message is ready.
+// Dispatch reads header and body in two syscalls, so it only runs once poll says so.
 func (o *Owner) await() (bool, error) {
 	fds := []unix.PollFd{
 		{Fd: int32(o.fd), Events: unix.POLLIN},

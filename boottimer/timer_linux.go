@@ -21,8 +21,7 @@ func newBoottime(d time.Duration) (*Timer, error) {
 		return nil, err
 	}
 
-	// TFD_NONBLOCK makes os.NewFile register the fd with the runtime poller
-	// (see os.NewFile), so the reader goroutine parks in Read.
+	// TFD_NONBLOCK lets os.NewFile register the fd with the runtime poller, so Read parks.
 	file := os.NewFile(uintptr(fd), "boottimer")
 	c := make(chan time.Time, 1)
 	go func() {

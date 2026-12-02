@@ -17,10 +17,7 @@ var urlEncodedFormat = huma.Format{
 			return err
 		}
 
-		// Huma validates bodies by first parsing into *any before decoding
-		// into the target struct, but gorilla/schema needs a struct — so map
-		// url.Values into a map[string]any for that pass.
-		// See: https://github.com/danielgtaylor/huma/blob/main/huma.go#L1264
+		// Huma validates a body parsed into *any before decoding it into the target struct.
 		if vPtr, ok := v.(*any); ok {
 			m := map[string]any{}
 			for k, vals := range values {

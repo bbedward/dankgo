@@ -223,10 +223,8 @@ func metnoCurrent(series []metnoStep, req Request, now time.Time) *Current {
 	}
 }
 
-// Hours are indexed from local midnight. The forecast starts at the current hour, so the
-// hours before it repeat the first step. Hourly steps run out after about two days, then
-// become 6-hourly, which is where the hourly forecast ends. No UV index: MET Norway's
-// assumes a clear sky, unlike Open-Meteo's.
+// Hours run from local midnight, repeating the first step, until MET Norway turns 6-hourly.
+// No UV index: MET Norway's assumes a clear sky, unlike Open-Meteo's.
 func metnoHourly(series []metnoStep, req Request) *Hourly {
 	steps := map[int64]*metnoStep{series[0].at.Unix(): &series[0]}
 	last := series[0].at

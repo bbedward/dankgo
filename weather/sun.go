@@ -115,11 +115,8 @@ func sunTimes(t time.Time, lat, lon float64) sunDay {
 	return day
 }
 
-// moonAboveHorizon is how far the moon's upper limb is above the horizon, in radians,
-// with refraction. SunCalc's single-term moon is several minutes off at moonrise, so the
-// position and parallax are from "Low-precision formulae for geocentric coordinates of
-// the Moon" in section D of The Astronomical Almanac (US Naval Observatory and HM Nautical
-// Almanac Office), good to about 0.3°. The formulas are not under copyright.
+// moonAboveHorizon is the moon's upper limb above the horizon in radians, with refraction. It uses
+// The Astronomical Almanac's low-precision lunar formulae (section D), good to about 0.3°.
 func moonAboveHorizon(t time.Time, lat, lon float64) float64 {
 	d := toDays(t)
 	c := d / 36525

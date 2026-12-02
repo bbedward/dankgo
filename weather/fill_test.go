@@ -201,9 +201,8 @@ func TestFillSkipsPolarSunTimesFromAnotherZone(t *testing.T) {
 	}
 }
 
-// Every value of current, hourly and daily but the times is filled where it is missing.
-// The fields are found by reflection, so a new field has to be fillable too. 21 stays
-// within maxFeelsLikeGap of the fixture's temperatures.
+// Every reading but the times is filled, found by reflection so a new field must be fillable too.
+// 21 stays within maxFeelsLikeGap of the fixture's temperatures.
 func TestFillEveryField(t *testing.T) {
 	parts := map[string]func(*Forecast) reflect.Value{
 		"current": func(f *Forecast) reflect.Value { return reflect.ValueOf(f.Current).Elem() },

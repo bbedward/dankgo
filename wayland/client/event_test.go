@@ -17,10 +17,7 @@ func (*fdEventProxy) EventTakesFd(uint32) bool { return true }
 type noFdProxy struct{ BaseProxy }
 
 func TestCmsgSpaceFitsTwoFds(t *testing.T) {
-	// CMSG_SPACE aligns to word size. On 64-bit Linux one-fd and two-fd
-	// control messages occupy the same 24 bytes, so CmsgSpace(4) does
-	// not truncate a 2-fd batch — both descriptors arrive on the first
-	// recvmsg and today's fds[0]-only path leaks the second.
+	// On 64-bit Linux CmsgSpace(4) fits two fds, so both arrive on one recvmsg and both must be queued.
 	if unix.CmsgSpace(4) != unix.CmsgSpace(8) {
 		t.Skip("this platform's cmsg alignment does not fold 1-fd and 2-fd sizes")
 	}

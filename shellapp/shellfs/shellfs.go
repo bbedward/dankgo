@@ -1,7 +1,4 @@
-// Package shellfs materializes an embedded UI tree onto the filesystem,
-// since quickshell needs real paths. Trees are extracted read-only, keyed
-// by a build-time revision file (.dankrev) when the tree carries one, else
-// by content hash computed and verified on every resolution.
+// Package shellfs extracts an embedded UI tree read-only onto disk, since quickshell needs real paths.
 package shellfs
 
 import (
@@ -19,9 +16,7 @@ import (
 
 const (
 	hashLen = 16
-	// RevFile names a build-time revision key inside the UI tree (8-64 hex
-	// chars). It spares every resolution a full content hash: the extracted
-	// dir is trusted when its RevFile matches the embedded one.
+	// RevFile holds a build-time revision key (8-64 hex chars) that spares each resolution a content hash.
 	RevFile = ".dankrev"
 
 	// content mtimes span 2000..2030, a zero stamp would disable qt's cache check

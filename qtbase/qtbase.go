@@ -1,10 +1,5 @@
-// Package qtbase runs the quickshell runtime from libdux-qt-base.so inside
-// the host binary's own `qs` subcommand. The library is dlopen'd only there,
-// so every other CLI call starts without mapping Qt, and the UI process still
-// shows up as the host binary. No cgo: purego does the dlopen.
-//
-// Command re-executes the host with the Subcommand marker, which
-// MaybeRunAndExit routes into the library before anything else starts.
+// Package qtbase runs the quickshell runtime from libdux-qt-base.so inside the host binary's `qs` subcommand.
+// The library is dlopen'd through purego only there, so other commands never map Qt.
 package qtbase
 
 import (

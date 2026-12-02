@@ -5,8 +5,7 @@ import (
 	"log"
 )
 
-// Roundtrip blocks until all pending request are processed by the server.
-// It is the implementation of [wl_display_roundtrip].
+// Roundtrip blocks until the server has processed all pending requests, like [wl_display_roundtrip].
 //
 // [wl_display_roundtrip]: https://wayland.freedesktop.org/docs/html/apb.html#Client-classwl__display_1ab60f38c2f80980ac84f347e932793390
 func (i *Display) Roundtrip() error {
@@ -25,7 +24,6 @@ func (i *Display) Roundtrip() error {
 		done = true
 	})
 
-	// Wait for callback to return
 	for !done {
 		err := i.Context().GetDispatch()()
 		if err != nil {

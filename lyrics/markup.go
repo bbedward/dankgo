@@ -50,9 +50,8 @@ func (r *Result) withoutMarkup() *Result {
 	return &clean
 }
 
-// commaSpace matches a comma glued to the following word. Providers leave that space out for both
-// forms: KuGou returns "I'm in your city,b***h" for English and "天黑了，我想你了" for Chinese.
-// Periods are deliberately excluded: they occur inside abbreviations, filenames and versions.
+// commaSpace matches a comma glued to the next word, as KuGou sends both "a,b" and "天黑了，我想你了".
+// Periods are left alone since they occur inside abbreviations, filenames and versions.
 var commaSpace = regexp.MustCompile(`[，,][^\s\p{P}]`)
 
 func spaceAfterComma(text string) string {
@@ -82,9 +81,7 @@ func betweenDigits(before, after string) bool {
 	return unicode.IsDigit(last) && unicode.IsDigit(first)
 }
 
-// spaceLine adds the comma spacing to a line and its words. A comma often ends one word while the
-// next word opens a new clause, so the space goes at the end of the word carrying the mark; the line
-// text is then rebuilt from the words to keep the documented Line.Text == joinWords(Words).
+// spaceLine puts the space after the word carrying the comma and rebuilds Text from the words.
 func spaceLine(line Line) Line {
 	if len(line.Words) == 0 {
 		line.Text = spaceAfterComma(line.Text)

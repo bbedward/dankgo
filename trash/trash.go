@@ -77,9 +77,7 @@ func fsDeviceWalkUpWithLookup(start string, lookup deviceLookup) (uint64, error)
 	}
 }
 
-// effectiveEntryPath returns the path of absPath with its parent directory
-// resolved via filepath.EvalSymlinks. The basename itself is preserved without
-// symlink evaluation so that symlinks being trashed are not dereferenced.
+// effectiveEntryPath resolves symlinks in the parent only, so a trashed symlink is not dereferenced.
 func effectiveEntryPath(absPath string) (string, error) {
 	parent := filepath.Dir(absPath)
 	resolvedParent, err := filepath.EvalSymlinks(parent)
@@ -252,8 +250,7 @@ func trashDirForPathWithLookup(absPath string, lookup deviceLookup) (trashDir st
 	homeMount, homeFound := effectiveMountPoint(effHome, mounts)
 
 	if len(mounts) == 0 {
-		// Mount information is completely unavailable (e.g. non-Linux platform
-		// or unreadable /proc/self/mountinfo). Fall back to device boundary checks.
+		// Without mount information, fall back to device boundaries.
 		pathDev, err := lookup(effPath)
 		if err != nil {
 			return "", "", err
@@ -275,10 +272,8 @@ func trashDirForPathWithLookup(absPath string, lookup deviceLookup) (trashDir st
 		return td, sp, nil
 	}
 
-	// Mount information is available.
 	if srcFound && homeFound && srcMount == homeMount {
-		// Both paths reliably map to the same mount.
-		// Verify device numbers as an additional safeguard.
+		// Same mount; the device numbers must still agree.
 		pathDev, pathErr := lookup(effPath)
 		homeDev, homeErr := fsDeviceWalkUpWithLookup(anchor, lookup)
 		if pathErr == nil && homeErr == nil && pathDev != homeDev {
@@ -296,7 +291,6 @@ func trashDirForPathWithLookup(absPath string, lookup deviceLookup) (trashDir st
 	}
 
 	if srcFound {
-		// Source mount is known and differs from Home Trash's mount (or Home Trash mount is unknown).
 		topDir := srcMount
 		pathDev, pathErr := lookup(effPath)
 		mountDev, mountErr := lookup(srcMount)
@@ -309,10 +303,7 @@ func trashDirForPathWithLookup(absPath string, lookup deviceLookup) (trashDir st
 		return td, sp, nil
 	}
 
-	// Degraded mount-information case: mount info is non-empty, but the source
-	// path did not match any known mount point. Because mount information does not
-	// establish that both paths share a mount, do not rely on st_dev equality alone
-	// to use Home Trash. Fall back to walking up the source device boundary.
+	// The source matched no mount, so st_dev equality alone cannot pick Home Trash.
 	topDir, err := findTopDirWithLookup(effPath, lookup)
 	if err != nil {
 		return "", "", err
@@ -428,12 +419,10 @@ func putWithLookup(path string, lookup deviceLookup) (Entry, error) {
 	}, nil
 }
 
-// mountPoints is a variable so tests can keep the mount walk off the real
-// filesystem; HOME and XDG_DATA_HOME alone do not redirect it.
+// mountPoints is swapped in tests, since HOME and XDG_DATA_HOME do not redirect the mount walk.
 var mountPoints = readMountPoints
 
-// allTrashDirs returns the home trash plus every per-mountpoint trash dir
-// that exists (and passes the spec's safety checks for $topdir/.Trash).
+// allTrashDirs returns the home trash plus every existing per-mount trash dir that passes the spec's checks.
 func allTrashDirs() []string {
 	var dirs []string
 	if h, err := homeTrashDir(); err == nil {

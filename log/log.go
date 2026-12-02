@@ -90,7 +90,7 @@ func GetQtLoggingRules() string {
 		level = "info"
 	}
 
-	// scene.warning carries QML engine errors (binding loops, TypeErrors, failed component loads); never mute it below error
+	// scene.warning carries QML engine errors, so only the error and fatal levels mute it.
 	var rules []string
 	switch strings.ToLower(level) {
 	case "fatal":
@@ -153,14 +153,7 @@ func SetLevel(level string) {
 	GetLogger().SetLevel(parseLevel(level))
 }
 
-// SetLogFile makes the logger append to path in addition to stderr. Passing an
-// empty string detaches the file sink. Atomic per-line writes (≤PIPE_BUF) on
-// O_APPEND keep concurrent Go and QML writers from corrupting each other.
-//
-// charmbracelet/log auto-detects color support from its io.Writer, and
-// io.MultiWriter doesn't pass that through, so we force the ANSI profile when
-// stderr is a TTY and route the file through ansiStripWriter so the file stays
-// plain while stderr keeps its colors.
+// SetLogFile also appends to path, without colors; "" detaches the file. O_APPEND keeps Go and QML lines whole.
 func SetLogFile(path string) error {
 	l := GetLogger()
 
@@ -208,9 +201,7 @@ func applyColorProfile(l *Logger, stderr io.Writer) {
 	l.SetColorProfile(termenv.Ascii)
 }
 
-// ApplyEnvOverrides re-reads <PREFIX>_LOG_LEVEL and <PREFIX>_LOG_FILE and
-// reconfigures the singleton. Safe to call after CLI flags have rewritten the
-// environment.
+// ApplyEnvOverrides re-reads <PREFIX>_LOG_LEVEL and <PREFIX>_LOG_FILE, for after CLI flags rewrote them.
 func ApplyEnvOverrides() {
 	GetLogger()
 	if level := levelEnv(); level != "" {

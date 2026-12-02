@@ -281,10 +281,8 @@ func kugouHeaderLine(text string, first bool) bool {
 	return first && kugouTitleSep.MatchString(text)
 }
 
-// Some uploads carry a Chinese translation as a timed line after every original line instead
-// of in the [language:] channel. Only that strict alternation of Han-only lines is dropped:
-// mixed-language lyrics have CJK lines in a row, a CJK song requested by a romanized name
-// starts with one, and Japanese or Korean lines carry kana or Hangul so a romaji upload is safe.
+// Some uploads interleave a Chinese translation line after every original line. Only that strict
+// alternation of Han-only lines is dropped, so mixed-language, Japanese and Korean lyrics stay.
 func dropBakedTranslations(req Request, lines []Line) []Line {
 	if hasCJK(req.Title + req.Artist) {
 		return lines

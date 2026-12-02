@@ -8,11 +8,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/wayland/client"
 )
 
-// Shows a dispatch loop that will block the goroutine.
-// This approach has no risk of data races but the loop blocks the goroutine when no messages are
-// received. This can be a valid approach if there are no more changes that need to be made after
-// setting up and starting the loop.
-// For a multi goroutine approach, use [client.Context.GetDispatch].
+// A dispatch loop that owns the goroutine, for when nothing else changes after setup.
 func ExampleContext_Dispatch() {
 	display, err := client.Connect("")
 	if err != nil {
@@ -52,9 +48,7 @@ func ExampleContext_Dispatch() {
 	}
 }
 
-// Shows how the dispatch loop can be done in another goroutine.
-// This prevents the goroutine from being blocked and allows making changes to wayland objects while
-// the dispatch loop is blocking another goroutine.
+// A dispatch loop on another goroutine, so wayland objects can change while it blocks.
 func ExampleContext_GetDispatch() {
 	display, err := client.Connect("")
 	if err != nil {

@@ -28,14 +28,11 @@ func PutFixed(dst []byte, f float64) {
 	*(*int32)(unsafe.Pointer(&dst[0])) = fx
 }
 
-// PutString places a string in Wayland's wire format on the destination buffer.
-// It first places the length of the string (plus one for the null terminator) and then the string
-// followed by a null byte.
-// The length of dst must be equal to, or greater than, len(v) + 5.
+// PutString writes v in Wayland's wire format: length with terminator, bytes, NUL. dst needs len(v)+5 bytes.
 func PutString(dst []byte, v string) {
 	PutUint32(dst[:4], uint32(len(v)+1))
 	copy(dst[4:], v)
-	dst[4+len(v)] = '\x00' // To cause panic if dst is not large enough
+	dst[4+len(v)] = '\x00' // panics when dst is too short
 }
 
 func PutArray(dst []byte, a []byte) {

@@ -29,9 +29,7 @@ func (a App) StateDir() (string, error) {
 
 func (a App) SocketDir() string {
 	runtime := os.Getenv("XDG_RUNTIME_DIR")
-	// The per-app runtime dir is bind-mounted into the Flatpak sandbox at the
-	// same path it has on the host, so sockets placed there are reachable from
-	// both sides.
+	// Flatpak bind-mounts the per-app runtime dir at the host path, so both sides reach its sockets.
 	if id := os.Getenv("FLATPAK_ID"); id != "" && runtime != "" {
 		return filepath.Join(runtime, "app", id)
 	}
